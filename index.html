@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Digital Bus Pass | TCS</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #e8eaf0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 0;
+      margin: 0;
+    }
+
+    .app-screen {
+      width: 100%;
+      max-width: 390px;
+      min-height: 100vh;
+      background: white;
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.15);
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(90deg, #6a1b9a, #9c27b0);
+      color: white;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .header h1 {
+      font-size: 19px;
+      font-weight: 600;
+    }
+
+    .hamburger {
+      font-size: 30px;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+
+    .bell {
+      font-size: 24px;
+      position: relative;
+    }
+
+    .bell::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 8px;
+      height: 8px;
+      background: #ffeb3b;
+      border-radius: 50%;
+      border: 1.5px solid white;
+    }
+
+    /* Side Menu */
+    .side-menu {
+      position: fixed;
+      top: 0;
+      left: -290px;
+      width: 290px;
+      height: 100%;
+      background: white;
+      box-shadow: 4px 0 25px rgba(0, 0, 0, 0.25);
+      transition: left 0.4s ease;
+      z-index: 1000;
+      padding-top: 70px;
+    }
+
+    .side-menu.open {
+      left: 0;
+    }
+
+    .menu-header {
+      background: linear-gradient(90deg, #6a1b9a, #9c27b0);
+      color: white;
+      padding: 25px 20px;
+      position: absolute;
+      top: 0;
+      width: 100%;
+    }
+
+    .menu-header h2 {
+      font-size: 18px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 4px;
+      cursor: text;
+      min-width: 180px;
+      display: inline-block;
+    }
+
+    /* Remove highlight when editing */
+    .menu-header h2[contenteditable="true"]:focus {
+      outline: none;
+      background: transparent;
+      border: none;
+    }
+
+    .menu-item {
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 16.5px;
+      color: #333;
+      border-bottom: 1px solid #f0f0f0;
+      cursor: pointer;
+    }
+
+    .menu-item:hover {
+      background: #f8f0ff;
+    }
+
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.55);
+      display: none;
+      z-index: 999;
+    }
+
+    .overlay.show {
+      display: block;
+    }
+
+    /* Content */
+    .content {
+      padding: 20px;
+      padding-bottom: 80px;
+    }
+
+    /* Route Card */
+    .route-card {
+      background: linear-gradient(135deg, #2196F3, #9c27b0);
+      color: white;
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .route-card .from, 
+    .route-card .to {
+      font-size: 22px;
+      font-weight: 600;
+      cursor: text;
+      padding: 2px 8px;
+    }
+
+    .route-card .arrow {
+      font-size: 34px;
+      margin: 8px 0;
+    }
+
+    .timing {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 12px;
+      font-size: 15px;
+    }
+
+    /* Confirmed Section */
+    .confirmed {
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      position: relative;
+      margin-bottom: 16px;
+    }
+
+    .confirmed::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 0;
+      height: 0;
+      border-top: 42px solid #4caf50;
+      border-right: 42px solid transparent;
+    }
+
+    .confirmed-header {
+      text-align: center;
+      font-size: 17.5px;
+      font-weight: 600;
+      color: #2c3e50;
+      margin-bottom: 18px;
+    }
+
+    .details {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px 10px;
+    }
+
+    .detail-row {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .label {
+      font-size: 12.5px;
+      color: #666;
+    }
+
+    .value {
+      font-size: 15px;
+      font-weight: 600;
+      color: #222;
+      padding: 2px 6px;
+      min-height: 24px;
+      cursor: text;
+    }
+
+    .route-info {
+      margin: 20px 0 15px 0;
+      text-align: center;
+      font-size: 14px;
+      color: #555;
+      line-height: 1.4;
+      padding: 6px 10px;
+      cursor: text;
+    }
+
+    [contenteditable="true"]:focus {
+      outline: none !important;
+      box-shadow: none !important;
+      background: transparent !important;
+    }
+
+    .qr-code {
+      width: 100%;
+      max-width: 270px;
+      height: auto;
+      margin: 0 auto;
+      border: 12px solid white;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+      border-radius: 8px;
+    }
+
+    .view-btn {
+      background: #6a1b9a;
+      color: white;
+      border: none;
+      padding: 15px;
+      font-size: 16.5px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      width: 100%;
+      margin: 12px 0 20px 0;
+      box-shadow: 0 4px 12px rgba(106, 27, 154, 0.35);
+    }
+
+    /* TCS Footer */
+    .tcs-footer {
+      text-align: center;
+      padding: 15px 0 25px 0;
+    }
+
+    .tcs-logo img {
+      height: 36px;
+    }
+
+    .tcs-text {
+      font-size: 13px;
+      color: #444;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-screen">
+
+    <!-- Header -->
+    <div class="header">
+      <span class="hamburger" id="hamburger">☰</span>
+      <h1>Digital Bus Pass</h1>
+      <span class="bell">🛎️</span>
+    </div>
+
+    <!-- Main Content -->
+    <div class="content">
+
+      <!-- Editable Route Card -->
+      <div class="route-card">
+        <div class="from" contenteditable="true" spellcheck="false">Porur</div>
+        <div class="arrow">⇋</div>
+        <div class="to" contenteditable="true" spellcheck="false">Siruseri</div>
+        <div class="timing">
+          <div>Office In - 09:00</div>
+          <div>Office Out - 18:30</div>
+        </div>
+      </div>
+
+      <!-- Confirmed Bus Pass -->
+      <div class="confirmed">
+        <div class="confirmed-header">
+          Confirmed Bus Pass
+        </div>
+        
+        <!-- QR Code -->
+        <div id="qrSection" style="text-align: center; padding: 10px 0;">
+          <img src="qr-code.png" alt="QR Code" class="qr-code">
+        </div>
+
+        <!-- Editable Details -->
+        <div id="detailsSection" style="display: none;">
+          <div class="details">
+            <div class="detail-row">
+              <div class="label">Name</div>
+              <div class="value" contenteditable="true" spellcheck="false">DI</div>
+            </div>
+            <div class="detail-row">
+              <div class="label">Employee ID</div>
+              <div class="value" contenteditable="true" spellcheck="false">2981</div>
+            </div>
+            <div class="detail-row">
+              <div class="label">Bus Stop Name</div>
+              <div class="value" contenteditable="true" spellcheck="false">Porur</div>
+            </div>
+            <div class="detail-row">
+              <div class="label">Route Type</div>
+              <div class="value" contenteditable="true" spellcheck="false">Both</div>
+            </div>
+            <div class="detail-row">
+              <div class="label">Start Date</div>
+              <div class="value" contenteditable="true" spellcheck="false">1st Apr, 2026</div>
+            </div>
+            <div class="detail-row">
+              <div class="label">End Date</div>
+              <div class="value" contenteditable="true" spellcheck="false">30th Apr, 2026</div>
+            </div>
+          </div>
+
+          <div class="route-info" contenteditable="true" spellcheck="false">
+            Route : Porur To Siruseri And Return Via-- ORR
+          </div>
+        </div>
+      </div>
+
+      <!-- Toggle Button -->
+      <button id="toggleBtn" class="view-btn">
+        View Details
+      </button>
+
+    </div>
+
+    <!-- TCS Footer -->
+    <div class="tcs-footer">
+      <div class="tcs-logo">
+        <img src="tcs_logo.png" alt="TCS Logo">
+      </div>
+      
+    </div>
+
+  </div>
+
+  <!-- Side Menu with Editable Username -->
+  <div class="side-menu" id="sideMenu">
+    <div class="menu-header">
+      <h2 contenteditable="true" spellcheck="false">Hi, D</h2>
+    </div>
+    <div class="menu-item" onclick="closeMenu()">🏠 Home</div>
+    <div class="menu-item" onclick="closeMenu()">🚌 Apply Bus Pass</div>
+    <div class="menu-item" onclick="closeMenu()">📝 Buspass Request Status</div>
+    <div class="menu-item" onclick="closeMenu()">⏰ FeedBack History</div>
+    <div class="menu-item" onclick="closeMenu()">⏰ Back To Home Page</div>
+    <div class="menu-item" onclick="closeMenu()">⚙️ Settings</div>
+    <div class="menu-item" onclick="closeMenu()">➡️ Logout</div>
+  </div>
+
+  <div class="overlay" id="overlay" onclick="closeMenu()"></div>
+
+  <script>
+    const hamburger = document.getElementById('hamburger');
+    const sideMenu = document.getElementById('sideMenu');
+    const overlay = document.getElementById('overlay');
+    const toggleBtn = document.getElementById('toggleBtn');
+    const qrSection = document.getElementById('qrSection');
+    const detailsSection = document.getElementById('detailsSection');
+
+    hamburger.addEventListener('click', () => {
+      sideMenu.classList.add('open');
+      overlay.style.display = 'block';
+    });
+
+    function closeMenu() {
+      sideMenu.classList.remove('open');
+      overlay.style.display = 'none';
+    }
+
+    toggleBtn.addEventListener('click', () => {
+      if (qrSection.style.display !== "none") {
+        qrSection.style.display = "none";
+        detailsSection.style.display = "block";
+        toggleBtn.textContent = "View QR";
+      } else {
+        qrSection.style.display = "block";
+        detailsSection.style.display = "none";
+        toggleBtn.textContent = "View Details";
+      }
+    });
+
+    // Press Enter to save
+    document.addEventListener('keydown', (e) => {
+      if (e.key === "Enter") {
+        document.activeElement.blur();
+      }
+    });
+  </script>
+
+</body>
+</html>
